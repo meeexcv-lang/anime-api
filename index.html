@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AnimeBase</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@300;400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --bg: #0a0a0f;
+        --surface: #111118;
+        --card-bg: #16161f;
+        --border: #2a2a3a;
+        --accent: #e63946;
+        --accent2: #ff6b6b;
+        --text: #f0f0f8;
+        --muted: #6b6b8a;
+        --gold: #ffd700;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Noto Sans JP", sans-serif;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background:
+          radial-gradient(
+            ellipse 80% 50% at 50% -20%,
+            rgba(230, 57, 70, 0.12),
+            transparent
+          ),
+          radial-gradient(
+            ellipse 60% 40% at 80% 80%,
+            rgba(100, 50, 200, 0.07),
+            transparent
+          );
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 60px 24px 80px;
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      /* ── Header ── */
+      .site-title {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: clamp(3rem, 8vw, 7rem);
+        letter-spacing: 0.08em;
+        line-height: 1;
+        background: linear-gradient(135deg, #fff 30%, var(--accent) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 6px;
+      }
+
+      .site-sub {
+        color: var(--muted);
+        font-size: 0.8rem;
+        letter-spacing: 0.35em;
+        text-transform: uppercase;
+        margin-bottom: 40px;
+      }
+
+      /* ── Search row ── */
+      .search-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        max-width: 760px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 6px 6px 6px 20px;
+        margin-bottom: 60px;
+        transition:
+          border-color 0.25s,
+          box-shadow 0.25s;
+      }
+
+      .search-row:focus-within {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(230, 57, 70, 0.12);
+      }
+
+      input[type="text"] {
+        flex: 1;
+        background: transparent;
+        border: none;
+        outline: none;
+        color: var(--text);
+        font-family: "Noto Sans JP", sans-serif;
+        font-size: 0.95rem;
+      }
+
+      input[type="text"]::placeholder {
+        color: var(--muted);
+      }
+
+      select {
+        background: var(--border);
+        border: none;
+        outline: none;
+        color: var(--text);
+        font-family: "Noto Sans JP", sans-serif;
+        font-size: 0.85rem;
+        padding: 8px 28px 8px 12px;
+        border-radius: 2px;
+        cursor: pointer;
+        appearance: none;
+      }
+
+      select option {
+        background: var(--surface);
+      }
+
+      button.search {
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 1rem;
+        letter-spacing: 0.12em;
+        padding: 10px 28px;
+        border-radius: 2px;
+        cursor: pointer;
+        transition:
+          background 0.2s,
+          transform 0.15s;
+        white-space: nowrap;
+      }
+
+      button.search:hover {
+        background: var(--accent2);
+        transform: translateY(-1px);
+      }
+      button.search:active {
+        transform: translateY(0);
+      }
+
+      /* ── Grid ── */
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+        width: 100%;
+      }
+
+      @media (max-width: 1100px) {
+        .grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+      @media (max-width: 760px) {
+        .grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .search-row {
+          flex-wrap: wrap;
+        }
+      }
+      @media (max-width: 480px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* ── Card (JS creates: div > div.card > img, h1, p, p, div > span.score + span.status) ── */
+      .card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        transition:
+          transform 0.25s,
+          border-color 0.25s,
+          box-shadow 0.25s;
+        animation: fadeUp 0.4s ease both;
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(18px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .card:hover {
+        transform: translateY(-6px);
+        border-color: var(--accent);
+        box-shadow: 0 12px 40px rgba(230, 57, 70, 0.18);
+      }
+
+      .card img {
+        width: 100%;
+        aspect-ratio: 3 / 4;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.4s;
+      }
+
+      .card:hover img {
+        transform: scale(1.04);
+      }
+
+      .card h1 {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 1rem;
+        letter-spacing: 0.05em;
+        color: var(--text);
+        padding: 12px 14px 0;
+        line-height: 1.2;
+      }
+
+      .card p {
+        font-size: 0.75rem;
+        color: var(--muted);
+        padding: 4px 14px 0;
+        line-height: 1.5;
+      }
+
+      .card p + p {
+        font-size: 0.78rem;
+        color: #9090a8;
+        line-height: 1.55;
+        display: -webkit-box;
+
+        overflow: hidden;
+        padding-bottom: 4px;
+      }
+
+      .card > div:last-child {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px 14px;
+        margin-top: auto;
+        border-top: 1px solid var(--border);
+      }
+
+      .score {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 1rem;
+        color: var(--gold);
+        letter-spacing: 0.05em;
+      }
+
+      .score::before {
+        content: "★ ";
+      }
+
+      .status {
+        font-size: 0.68rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 3px 8px;
+        border-radius: 2px;
+        background: rgba(230, 57, 70, 0.15);
+        color: var(--accent2);
+        border: 1px solid rgba(230, 57, 70, 0.3);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <p class="site-title">ANIMEBASE</p>
+      <p class="site-sub">Discover · Explore · Watch</p>
+
+      <div class="search-row">
+        <input
+          type="text"
+          name=""
+          id=""
+          placeholder="Type here the name of the anime..."
+        />
+
+        <button class="search">Search</button>
+      </div>
+
+      <div class="grid"></div>
+    </div>
+
+    <script>
+      const url = "https://api.jikan.moe/v4/anime";
+      const btn = document.querySelector("button");
+      const grid = document.querySelector(".grid");
+      async function add() {
+        const promise = await fetch(url);
+        const data = await promise.json();
+        const data2 = data.data.slice(1, 25);
+
+        const input = document.querySelector("input").value;
+
+        for (let i = 0; i < data2.length; i++) {
+          const box = document.createElement("div");
+          box.innerHTML = `
+           <div class="card">
+          <img src="${data2[i].images.jpg.image_url}" alt="" />
+          <h1>${data2[i].title}</h1>
+          <p>${data2[i].title_japanese}</p>
+          <p>${data2[i].synopsis}</p>
+          <div>
+            <span class="score">${data2[i].score}</span>
+            <span class="status">${data2[i].status}</span>
+          </div>
+        </div>
+          `;
+          grid.appendChild(box);
+        }
+      }
+      add();
+
+      btn.addEventListener("click", async function () {
+        grid.innerHTML = "";
+        const input = document
+          .querySelector("input")
+          .value.trim()
+          .toLowerCase();
+        const url2 = `https://api.jikan.moe/v4/anime?q=${input}`;
+        const promise2 = await fetch(url2);
+        const data3 = await promise2.json();
+        const data4 = data3.data.slice(1, 25);
+        console.log(data3);
+
+        for (let v = 0; v < data4.length; v++) {
+          const box2 = document.createElement("div");
+          box2.innerHTML = `
+           <div class="card">
+          <img src="${data4[v].images.jpg.image_url}" alt="" />
+          <h1>${data4[v].title}</h1>
+          <p>${data4[v].title_japanese}</p>
+          <p>${data4[v].synopsis}</p>
+          <div>
+            <span class="score">${data4[v].score}</span>
+            <span class="status">${data4[v].status}</span>
+          </div>
+        </div>
+          `;
+          grid.appendChild(box2);
+        }
+      });
+    </script>
+  </body>
+</html>
